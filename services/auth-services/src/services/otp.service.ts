@@ -5,6 +5,7 @@ import otpGenerator from "otp-generator"
 import { sendMailTemplate } from "../mail-template/mailTemplate.js";
 import { getRedisClient } from "../config/redis.config.js";
 import dotenv from "dotenv"
+import { sendOtpMessageProducer } from "../producer/otpProducer.js";
 dotenv.config()
 
 export interface IUserData {
@@ -33,7 +34,8 @@ const mailData= {
   body:sendMailTemplate(Number(newOtp)),
   from: "Sirvor"
 }
-await axios.post(`${process.env.MAIL_SERVICE_URL}/api/v1/send-email`, mailData)
+sendOtpMessageProducer(mailData)
+// await axios.post(`${process.env.MAIL_SERVICE_URL}/api/v1/send-email`, mailData)
 
   
 };
