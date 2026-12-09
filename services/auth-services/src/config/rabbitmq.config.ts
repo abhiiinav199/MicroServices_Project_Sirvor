@@ -6,8 +6,8 @@ export const rabbitMQConnect= async () =>{
     try {
         const connection= await amqplib.connect("amqp://localhost")
         channel = await connection.createChannel()
-        await channel.assertExchange(mail_exchange, "direct", {durable: false})
-        console.log("RabbitMQ connection esatblished successfully")
+        await channel.assertExchange(mail_exchange, "direct", {durable: true})
+        console.log("RabbitMQ connection established successfully")
     } catch (error) {
         console.log("RabbitMQ connection failed", error)
     }
