@@ -34,8 +34,12 @@ const mailData= {
   body:sendMailTemplate(Number(newOtp)),
   from: "Sirvor"
 }
-sendOtpMessageProducer(mailData)
-// await axios.post(`${process.env.MAIL_SERVICE_URL}/api/v1/send-email`, mailData)
 
+  // async call using rabbitMQ
+sendOtpMessageProducer(mailData)
+
+
+//not needed synchronous call
+// await axios.post(`${process.env.MAIL_SERVICE_URL}/api/v1/send-email`, mailData)
   
 };

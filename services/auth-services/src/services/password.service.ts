@@ -7,6 +7,7 @@ import crypto from "crypto";
 import { hashPassword } from "../utils/hashPassword.js";
 import { comparePassword } from "../utils/comparePassword.js";
 import { getRedisClient } from "../config/redis.config.js";
+import { sendOtpMessageProducer } from "../producer/otpProducer.js";
 
 export interface IForgotPasswordData {
   email: string;
@@ -56,10 +57,14 @@ export const forgotPasswordServices = async (data: IForgotPasswordData) => {
     body: sendMailTemplate(Number(otp)),
     from: "Sirvor",
   };
-  const mailServiceCall = await axios.post(
-    "http://localhost:3002/api/v1/send-email",
-    mailData,
-  );
+
+  // async call using rabbitMQ
+  sendOtpMessageProducer(mailData)
+  
+  // const mailServiceCall = await axios.post(
+  //   "http://localhost:3002/api/v1/send-email",
+  //   mailData,
+  // );
 
   return storedOtp;
 };
