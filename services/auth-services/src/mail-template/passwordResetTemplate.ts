@@ -1,5 +1,5 @@
 
-export const resetPasswordMailTemplate = (
+export const passwordResetTemplate = (
   fullName: string,
   email: string
 ) => {

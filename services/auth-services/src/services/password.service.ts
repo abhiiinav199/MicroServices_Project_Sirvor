@@ -8,7 +8,7 @@ import { hashPassword } from "../utils/hashPassword.js";
 import { comparePassword } from "../utils/comparePassword.js";
 import { getRedisClient } from "../config/redis.config.js";
 import { sendOtpMessageProducer } from "../producer/otpProducer.js";
-import { resetPasswordMailTemplate } from "../mail-template/passworResetTemplate.js";
+import { passwordResetTemplate } from "../mail-template/passwordResetTemplate.js";
 
 export interface IForgotPasswordData {
   email: string;
@@ -135,7 +135,7 @@ export const resetPasswordService = async (data: IResetPasswordData) => {
   const mailData = {
     email: userDetails.email,
     subject: "Password Reset Successfully- Sirvor Account Secured",
-    body: resetPasswordMailTemplate(userDetails.fullName, userDetails.email),
+    body: passwordResetTemplate(userDetails.fullName, userDetails.email),
     from: "Sirvor"
   }
 
