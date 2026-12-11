@@ -53,6 +53,7 @@ app.use("/api/v1/auth/update-password", loginValidation);
 
 // Forward all /api/v1/auth/* requests to auth-service
 app.use("/api/v1/auth", authProxy);
+app.use("/api/v1/user", proxy("http://localhost:3003"));
 
 app.use(errorHandler);
 
