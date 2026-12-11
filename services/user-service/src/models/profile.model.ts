@@ -8,6 +8,17 @@ export interface IUser{
     phone: string,
     profileImage: string,
     bio: string,
+    skills: object[],
+    experience: number,
+    serviceCategory: object[]
+    isAvailable:boolean,
+    averageRating: number,
+    totalReviews: number,
+    totalJobsCompleted: number,
+    address: string,
+    isVerifiedWorker: boolean,
+    isBlocked : boolean,
+    lastActiveAt:string
 }
 
 const userSchema = new mongoose.Schema<IUser>({
@@ -39,7 +50,62 @@ bio:{
     type: String,
      maxLength: 500,
      default: ""
-}
+},
+role: {
+  type: String,
+  enum: ["User", "Worker", "Admin"],
+  default:"User"
+},
+skills: [
+  {
+    type: String,
+    trim: true,
+  }
+],
+experience: {
+  type: Number,
+  default: 0
+},
+serviceCategory:[
+  {
+    type: String,
+    trim: true
+  }
+],
+isAvailable: {
+  type: Boolean,
+  default: false
+},
+averageRating:{
+  type: Number,
+  default:0,
+  min: 0 , 
+  max: 5
+},
+totalReviews:{
+  type:Number,
+  default: 0,
+},
+totalJobsCompleted:{
+  type: Number,
+  default: 0
+},
+address: {
+  type: String,
+  required: true,
+},
+isBlocked: {
+  type: Boolean,
+  default: false
+},
+isVerifiedWorker: {
+  type: Boolean,
+  default: false,
+},
+ lastActiveAt:{
+  type: String,
+  default: ""
+ }
 });
 
-export const userMode = new mongoose.Model("UserProfile", userSchema);
+export const UserModel =  mongoose.model<IUser>("UserProfile", userSchema);

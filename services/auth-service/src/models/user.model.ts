@@ -7,7 +7,7 @@ export interface IUser {
   role: "User" | "Worker" | "Admin";
   token: string;
   resetToken: string;
-  resetTokenExpiry:number;
+  resetTokenExpiry: number;
 }
 
 const userSchema = new mongoose.Schema<IUser>(
@@ -28,7 +28,7 @@ const userSchema = new mongoose.Schema<IUser>(
       required: [true, "password is missing"],
       trim: true,
       minLength: [3, "Please provide atleast 3 character"],
-      select: false
+      select: false,
     },
     role: {
       type: String,
@@ -38,14 +38,14 @@ const userSchema = new mongoose.Schema<IUser>(
     // token:{
     //     type: String
     // }
-    resetToken:{
-      type: String
+    resetToken: {
+      type: String,
     },
-    resetTokenExpiry:{
-      type: Number
-    }
+    resetTokenExpiry: {
+      type: Number,
+    },
   },
   { timestamps: true },
 );
 
-export const UserModel = mongoose.model("User", userSchema);
+export const UserModel = mongoose.model<IUser>("User", userSchema);
