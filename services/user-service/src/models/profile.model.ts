@@ -108,4 +108,4 @@ isVerifiedWorker: {
  }
 });
 
-export const UserModel =  mongoose.model<IUser>("UserProfile", userSchema);
+export const UserProfileModel =  mongoose.model<IUser>("UserProfile", userSchema);
