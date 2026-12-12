@@ -64,6 +64,8 @@ export const signUpService = async (data: IUserSignupData) => {
     role: role,
   });
 
+  const profileImage= await `https://api.dicebear.com/11.x/initials/svg?seed=${newUser.fullName}`
+ 
   const payload = {
     userId: newUser._id.toString(),
     email: email,
