@@ -2,7 +2,7 @@ import amqplib,{Channel} from "amqplib"
 
 let channel: Channel
 export const mail_exchange = "mail_exchange"
-const profile_exchange= "profile_exchange"
+export const profile_exchange= "profile_exchange"
 
 export const rabbitMQConnect= async () =>{
     try {
