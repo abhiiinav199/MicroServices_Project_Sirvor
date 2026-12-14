@@ -1,111 +1,110 @@
-import mongoose from "mongoose";
+import mongoose from 'mongoose';
 
-export interface IUser{
-    authUserId: string,
-    fullName: String,
-    email: string,
-    role: "User" | "Worker" | "Admin",
-    phone: string,
-    profileImage: string,
-    bio: string,
-    skills: object[],
-    experience: number,
-    serviceCategory: object[]
-    isAvailable:boolean,
-    averageRating: number,
-    totalReviews: number,
-    totalJobsCompleted: number,
-    address: string,
-    isVerifiedWorker: boolean,
-    isBlocked : boolean,
-    lastActiveAt:string
+export interface IUser {
+	authUserId: string;
+	fullName: String;
+	email: string;
+	role: 'User' | 'Worker' | 'Admin';
+	phone: string;
+	profileImage: string;
+	bio: string;
+	skills: object[];
+	experience: number;
+	serviceCategory: object[];
+	isAvailable: boolean;
+	averageRating: number;
+	totalReviews: number;
+	totalJobsCompleted: number;
+	address: string;
+	isVerifiedWorker: boolean;
+	isBlocked: boolean;
+	lastActiveAt: string;
 }
 
 const userSchema = new mongoose.Schema<IUser>({
-  authUserId: {
-    type: String,
-    required: true,
-    unique: true,
-  },
-  fullName: {
-    type: String,
-    trim: true,
-    required: [true, "FullName field is missing."],
-  },
-  email:{
-    type: String,
-    required: [true, "Email field is required."],
-    unique: true,
-    trim: true
-  },
-  phone: {
-    type: String,
-    trim: true
-  },
-profileImage:{
-    type: String,
-    default: ""
-},
-bio:{
-    type: String,
-     maxLength: 500,
-     default: ""
-},
-role: {
-  type: String,
-  enum: ["User", "Worker", "Admin"],
-  default:"User"
-},
-skills: [
-  {
-    type: String,
-    trim: true,
-  }
-],
-experience: {
-  type: Number,
-  default: 0
-},
-serviceCategory:[
-  {
-    type: String,
-    trim: true
-  }
-],
-isAvailable: {
-  type: Boolean,
-  default: false
-},
-averageRating:{
-  type: Number,
-  default:0,
-  min: 0 , 
-  max: 5
-},
-totalReviews:{
-  type:Number,
-  default: 0,
-},
-totalJobsCompleted:{
-  type: Number,
-  default: 0
-},
-address: {
-  type: String,
-  required: true,
-},
-isBlocked: {
-  type: Boolean,
-  default: false
-},
-isVerifiedWorker: {
-  type: Boolean,
-  default: false,
-},
- lastActiveAt:{
-  type: String,
-  default: ""
- }
+	authUserId: {
+		type: String,
+		required: true,
+		unique: true
+	},
+	fullName: {
+		type: String,
+		trim: true,
+		required: [true, 'FullName field is missing.']
+	},
+	email: {
+		type: String,
+		required: [true, 'Email field is required.'],
+		unique: true,
+		trim: true
+	},
+	phone: {
+		type: String,
+		trim: true
+	},
+	profileImage: {
+		type: String,
+		default: ''
+	},
+	bio: {
+		type: String,
+		maxLength: 500,
+		default: ''
+	},
+	role: {
+		type: String,
+		enum: ['User', 'Worker', 'Admin'],
+		default: 'User'
+	},
+	skills: [
+		{
+			type: String,
+			trim: true
+		}
+	],
+	experience: {
+		type: Number,
+		default: 0
+	},
+	serviceCategory: [
+		{
+			type: String,
+			trim: true
+		}
+	],
+	isAvailable: {
+		type: Boolean,
+		default: false
+	},
+	averageRating: {
+		type: Number,
+		default: 0,
+		min: 0,
+		max: 5
+	},
+	totalReviews: {
+		type: Number,
+		default: 0
+	},
+	totalJobsCompleted: {
+		type: Number,
+		default: 0
+	},
+	address: {
+		type: String
+	},
+	isBlocked: {
+		type: Boolean,
+		default: false
+	},
+	isVerifiedWorker: {
+		type: Boolean,
+		default: false
+	},
+	lastActiveAt: {
+		type: String,
+		default: ''
+	}
 });
 
-export const UserProfileModel =  mongoose.model<IUser>("UserProfile", userSchema);
+export const UserProfileModel = mongoose.model<IUser>('UserProfile', userSchema);
