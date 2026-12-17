@@ -3,7 +3,7 @@ import { ApiError } from '../utils/ApiError.js';
 import { createUserProfileService } from '../services/profile.service.js';
 import { ApiResponse } from '../types/apiResponse.js';
 
-export const createUserProfile = async (req: Request, res: Response, next: NextFunction) => {
+export const createUserProfile = async (req: Request, res: Response, next: NextFunction) : Promise<void>=> {
 	try {
 		const { authUserId, email, fullName, profileImage, role } = req.body;
 
@@ -32,3 +32,14 @@ export const createUserProfile = async (req: Request, res: Response, next: NextF
 		next(error);
 	}
 };
+
+export const getUserProfile= async (req: Request, res: Response, next: NextFunction): Promise<void>=>{
+	try {
+		// const {refreshToken} = req.
+		
+		
+	} catch (error) {
+		next(error)
+		
+	}
+}
