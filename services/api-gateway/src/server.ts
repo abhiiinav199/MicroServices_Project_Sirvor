@@ -5,7 +5,6 @@ import cookieParser from "cookie-parser";
 import cors from "cors";
 import { errorHandler } from "./middlewares/errorHandler.js";
 import { loginValidation } from "./middlewares/auth.js";
-import { error } from "node:console";
 dotenv.config();
 
 const app: Application = express();
@@ -22,6 +21,8 @@ app.use((req: Request, res: Response, next: NextFunction) => {
 const PORT = process.env.PORT || 4001;
 const AUTH_SERVICE_URL =
   process.env.AUTH_SERVICE_URL || "http://localhost:3001";
+
+const USER_SERVICE_URL= process.env.USER_SERVICE_URL || "http://localhost:4003"
 
 // Central Proxy with header decorator (Industry Standard)
 const authProxy = proxy(AUTH_SERVICE_URL, {
@@ -48,12 +49,40 @@ const authProxy = proxy(AUTH_SERVICE_URL, {
   },
 });
 
+const userProxy= proxy(USER_SERVICE_URL,{
+  proxyReqPathResolver:(req) =>{
+    return req.originalUrl.replace("/api/v1/user", "")
+  },
+  proxyReqOptDecorator: (proxyReqOpts, srcReq) =>{
+      // 1. Sanitize: delete any spoofed header from client
+    delete proxyReqOpts.headers["x-user"];
+
+    // 2. Inject verified userId from decoded token if logged in
+    if ((srcReq as any).user) {
+      proxyReqOpts.headers["x-user"] = JSON.stringify((srcReq as any).user);
+    }
+
+    return proxyReqOpts;
+  },
+
+  proxyErrorHandler(err: any, res: Response, next: NextFunction) {
+  console.log("User Proxy Error :", err.message);
+  res.status(500).json({
+    error: true,
+    success: false,
+    message: "User Service unavailable.",
+  });
+},
+})
+
 // Protected routes (apply auth middleware before proxy)
 app.use("/api/v1/auth/update-password", loginValidation);
 
 // Forward all /api/v1/auth/* requests to auth-service
 app.use("/api/v1/auth", authProxy);
-app.use("/api/v1/user", proxy("http://localhost:3003"));
+
+//Userservice
+app.use("/api/v1/user", loginValidation, userProxy);
 
 app.use(errorHandler);
 

@@ -35,7 +35,8 @@ export const createUserProfile = async (req: Request, res: Response, next: NextF
 
 export const getUserProfile= async (req: Request, res: Response, next: NextFunction): Promise<void>=>{
 	try {
-		// const {refreshToken} = req.
+		const userDetails= JSON.parse(req.headers["x-user"] as string) 
+		console.log("userId",userDetails)
 		
 		
 	} catch (error) {
