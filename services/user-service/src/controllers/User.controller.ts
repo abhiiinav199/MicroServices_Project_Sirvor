@@ -1,6 +1,6 @@
 import { NextFunction, Request, Response } from 'express';
 import { ApiError } from '../utils/ApiError.js';
-import { createUserProfileService } from '../services/profile.service.js';
+import { createUserProfileService, getUserProfileDetailsService } from '../services/profile.service.js';
 import { ApiResponse } from '../types/apiResponse.js';
 
 export const createUserProfile = async (req: Request, res: Response, next: NextFunction) : Promise<void>=> {
@@ -36,11 +36,40 @@ export const createUserProfile = async (req: Request, res: Response, next: NextF
 export const getUserProfile= async (req: Request, res: Response, next: NextFunction): Promise<void>=>{
 	try {
 		const userDetails= JSON.parse(req.headers["x-user"] as string) 
+
 		console.log("userId",userDetails)
+
+		const userId = userDetails.userId
+
+		if(!userId){
+			throw new ApiError("Something went wrong while fetching details",404)
+		}
 		
-		
+		const getUserProfileDetailsServiceCall = await getUserProfileDetailsService(userId)
+
+		res.status(200).json({
+			success: true, 
+			error: false,
+			ssage: 'User Profile details founded successfully.',
+			data: getUserProfileDetailsServiceCall
+		} as ApiResponse<typeof getUserProfileDetailsServiceCall>)
+
 	} catch (error) {
 		next(error)
 		
+	}
+}
+
+export const updateProfileDetails = async  (req: Request, res: Response, next: NextFunction)=>{
+	try {
+		const {fullName, bio= "", skills=[], experience=0, serviceCategory= []} = req.body
+
+		if(!fullName){
+			throw new ApiError("Please provide your fullName", 400)
+		}
+
+
+	} catch (error) {
+		next(error)
 	}
 }
