@@ -1,9 +1,9 @@
 import { NextFunction, Request, Response } from 'express';
 import { ApiError } from '../utils/ApiError.js';
-import { createUserProfileService, getUserProfileDetailsService } from '../services/profile.service.js';
+import { createUserProfileService, getUserProfileDetailsService, updateProfileDetailsService } from '../services/profile.service.js';
 import { ApiResponse } from '../types/apiResponse.js';
 
-export const createUserProfile = async (req: Request, res: Response, next: NextFunction) : Promise<void>=> {
+export const createUserProfileController = async (req: Request, res: Response, next: NextFunction) : Promise<void>=> {
 	try {
 		const { authUserId, email, fullName, profileImage, role } = req.body;
 
@@ -33,11 +33,9 @@ export const createUserProfile = async (req: Request, res: Response, next: NextF
 	}
 };
 
-export const getUserProfile= async (req: Request, res: Response, next: NextFunction): Promise<void>=>{
+export const getUserProfileController= async (req: Request, res: Response, next: NextFunction): Promise<void>=>{
 	try {
 		const userDetails= JSON.parse(req.headers["x-user"] as string) 
-
-		console.log("userId",userDetails)
 
 		const userId = userDetails.userId
 
@@ -60,14 +58,27 @@ export const getUserProfile= async (req: Request, res: Response, next: NextFunct
 	}
 }
 
-export const updateProfileDetails = async  (req: Request, res: Response, next: NextFunction)=>{
+export const updateProfileDetailsController = async  (req: Request, res: Response, next: NextFunction)=>{
 	try {
 		const {fullName, bio= "", skills=[], experience=0, serviceCategory= []} = req.body
+		
+		const userDetails= JSON.parse(req.headers["x-user"] as string) 
+
+		const authUserId = userDetails.userId
+
 
 		if(!fullName){
 			throw new ApiError("Please provide your fullName", 400)
 		}
 
+		const updateProfileDetailsServiceCall = await updateProfileDetailsService({authUserId, fullName, bio, skills, experience, serviceCategory})
+
+		return res.status(200).json({
+			success: true,
+			error: false, 
+			message: "Profile updated successfully.",
+			data: updateProfileDetailsServiceCall 
+		}as ApiResponse<typeof updateProfileDetailsServiceCall>)
 
 	} catch (error) {
 		next(error)

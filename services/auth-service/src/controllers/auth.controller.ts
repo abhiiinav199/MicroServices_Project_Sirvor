@@ -2,7 +2,7 @@ import express, { NextFunction, Request, Response } from "express";
 import { ApiError } from "../utils/ApiError.js";
 import { sendEmailUser } from "../services/otp.service.js";
 import { ApiResponse } from "../types/apiResponse.types.js";
-import { loginService, logoutSeviceCall, refreshTokenService, signUpService } from "../services/auth.service.js";
+import { loginService, logoutServiceCall, refreshTokenService, signUpService } from "../services/auth.service.js";
 import {
   forgotPasswordServices,
   forgotPasswordVerifyOtpService,
@@ -353,7 +353,7 @@ export const logoutController= async (req : Request , res: Response, next: NextF
     }
 
     //logoutService call
-    const logoutService = await logoutSeviceCall({refreshToken})
+    const logoutService = await logoutServiceCall({refreshToken})
     
     res.clearCookie("refreshToken")
 

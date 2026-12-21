@@ -62,7 +62,9 @@ export const signUpService = async (data: IUserSignupData) => {
 		role: role
 	});
 
-	const profileImage = await `https://api.dicebear.com/11.x/initials/svg?seed=${newUser.fullName}`;
+	// const profileImage = await `https://api.dicebear.com/11.x/initials/svg?seed=${newUser.fullName}`;
+
+	const profileImage = null
 
 	// send message to userService
 	sendProfileMessageProducer({
@@ -192,7 +194,7 @@ export const refreshTokenService = async (data: IRefreshToken) => {
 	};
 };
 
-export const logoutSeviceCall = async (data: ILogout) => {
+export const logoutServiceCall = async (data: ILogout) => {
 	const { refreshToken } = data;
 
 	//verify the refreshToken
