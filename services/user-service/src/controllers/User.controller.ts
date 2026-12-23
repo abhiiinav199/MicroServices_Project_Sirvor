@@ -84,3 +84,21 @@ export const updateProfileDetailsController = async  (req: Request, res: Respons
 		next(error)
 	}
 }
+
+export const updateProfilePictureController = async (req: Request, res: Response, next: NextFunction)=>{
+try {
+
+	//fetch data
+	const profileImage= req.file
+	const userDetailsHeader= JSON.parse(req.headers["user-id"] as string)
+	const userId = userDetailsHeader.userId
+
+	if(!userId){
+		throw new ApiError("Something went wrong while fetching details",400)
+	}
+
+	
+} catch (error) {
+	next(error)
+}
+}
