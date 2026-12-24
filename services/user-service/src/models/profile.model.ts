@@ -19,6 +19,7 @@ export interface IUser {
 	isVerifiedWorker: boolean;
 	isBlocked: boolean;
 	lastActiveAt: string;
+	profileImagePublicId: string;
 }
 
 const userSchema = new mongoose.Schema<IUser>({
@@ -45,6 +46,10 @@ const userSchema = new mongoose.Schema<IUser>({
 	profileImage: {
 		type: String,
 		default: ''
+	},
+	profileImagePublicId:{
+	type: String,
+	 required: true		
 	},
 	bio: {
 		type: String,

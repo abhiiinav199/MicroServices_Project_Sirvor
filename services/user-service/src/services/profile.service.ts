@@ -1,8 +1,8 @@
 import { UserProfileModel } from '../models/profile.model.js';
 import { ApiError } from '../utils/ApiError.js';
-import { cloudinaryUpload } from '../utils/cloudinaryUpload.js';
-import dotenv from "dotenv"
-dotenv.config()
+import { cloudinaryUpload, deleteCloudinaryUploadedFile } from '../utils/cloudinaryUpload.js';
+import dotenv from 'dotenv';
+dotenv.config();
 
 interface UserProfileData {
 	authUserId: string;
@@ -21,9 +21,9 @@ interface UpdateUserProfileData {
 	serviceCategory: string[];
 }
 
-interface UpdateProfilePictureData{
-	authUserId: string,
-	profilePicture: Express.Multer.File,
+interface UpdateProfilePictureData {
+	authUserId: string;
+	profilePicture: Express.Multer.File;
 }
 
 export const createUserProfileService = async (data: UserProfileData) => {
@@ -36,7 +36,13 @@ export const createUserProfileService = async (data: UserProfileData) => {
 		throw new ApiError('User Profile already created', 400);
 	}
 
-	const newProfile = await UserProfileModel.create(data);
+	const newProfile = await UserProfileModel.create({
+		authUserId: authUserId,
+		email: email,
+		fullName: fullName,
+		profileImage: profileImage,
+		profileImagePublicId: ''
+	});
 
 	console.log('Profile created sucessfully', newProfile);
 
@@ -74,26 +80,55 @@ export const updateProfileDetailsService = async (data: UpdateUserProfileData) =
 		}
 	);
 
-	return updateProfileDetails
+	return updateProfileDetails;
 };
 
+export const updateProfilePictureService = async (data: UpdateProfilePictureData) => {
+	const { authUserId, profilePicture } = data;
 
-export const updateProfilePictureService= async (data:UpdateProfilePictureData)=>{
- const {authUserId, profilePicture}= data
+	//fetch userDetails
+	const userProfileDetails = await UserProfileModel.findOne({ authUserId: authUserId });
 
- //fetch userDetails
- const userProfileDetails= await UserProfileModel.findOne
- ({authUserId: authUserId})
+	if (!userProfileDetails) {
+		throw new ApiError('Profile not found', 404);
+	}
 
- if (!userProfileDetails){
-	throw new ApiError("Profile not found", 404)
- }
+	if (userProfileDetails.profileImagePublicId)
+		await deleteCloudinaryUploadedFile(userProfileDetails.profileImagePublicId);
 
- const updateProfilePicture= await cloudinaryUpload(profilePicture, process.env.CLOUDINARY_FOLDER_NAME!)
+	const updateProfilePicture = await cloudinaryUpload(
+		profilePicture,
+		process.env.CLOUDINARY_FOLDER_NAME!
+	);
 
- const updateProfile = await UserProfileModel.findOneAndUpdate({authUserId: authUserId}, {profileImage: updateProfilePicture.secure_url}, {returnDocument: "after"})   // change the profileImage: updateProfilePicture.public_id
+	const updateProfile = await UserProfileModel.findOneAndUpdate(
+		{ authUserId: authUserId },
+		{
+			profileImage: updateProfilePicture.secure_url,
+			profileImagePublicId: updateProfilePicture.public_id
+		},
+		{ returnDocument: 'after' }
+	); // change the profileImage: updateProfilePicture.public_id
 
+	return updateProfile;
+};
 
- return updateProfile
+export const removeProfilePictureService = async (authUserId: string) => {
+	//fetch userDetails
+	const userProfileDetails = await UserProfileModel.findOne({ authUserId: authUserId });
 
-}
+	if (!userProfileDetails) {
+		throw new ApiError('Profile not found', 404);
+	}
+
+	if (userProfileDetails.profileImagePublicId)
+		await deleteCloudinaryUploadedFile(userProfileDetails.profileImagePublicId);
+
+	const updateProfile = await UserProfileModel.findOneAndUpdate(
+		{ authUserId: authUserId },
+		{ profileImage: null, profileImagePublicId: null },
+		{ returnDocument: 'after' }
+	);
+
+	return updateProfile;
+};

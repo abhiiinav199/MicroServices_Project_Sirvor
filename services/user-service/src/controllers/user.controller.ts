@@ -3,8 +3,9 @@ import { ApiError } from '../utils/ApiError.js';
 import {
 	createUserProfileService,
 	getUserProfileDetailsService,
+	removeProfilePictureService,
 	updateProfileDetailsService,
-	updateProfilePictureService
+	updateProfilePictureService,
 } from '../services/profile.service.js';
 import { ApiResponse } from '../types/apiResponse.js';
 
@@ -23,11 +24,11 @@ export const createUserProfileController = async (
 
 		// call createUserProfileService
 		const createUserProfileServiceCall = await createUserProfileService({
-			authUserId,
-			email,
-			fullName,
-			profileImage,
-			role
+			authUserId:authUserId,
+			email:email,
+			fullName:fullName,
+			profileImage: profileImage,
+			role: role,
 		});
 
 		res.status(201).json({
@@ -144,3 +145,30 @@ export const updateProfilePictureController = async (
 		next(error);
 	}
 };
+
+
+export const removeProfilePictureController = async (req: Request, res: Response, next: NextFunction)=>{
+	try {
+
+		const rawHeader = req.headers['user-id'] as string | undefined;
+		if (!rawHeader) {
+			throw new ApiError('Something went wrong while fetching details', 401);
+		}
+		const userDetailsHeader = JSON.parse(rawHeader);
+		const authUserId = userDetailsHeader?.userId;
+
+		if (!authUserId) {
+			throw new ApiError('Something went wrong while fetching details', 400);
+		}
+		
+		const removeProfilePictureServiceCall = await removeProfilePictureService(authUserId)
+
+		return res.status(200).json({error: false,
+			success: true,
+			message: "Profile piccture removed successfully."
+		} as ApiResponse<typeof removeProfilePictureServiceCall>)
+		
+	} catch (error) {
+		next(error)
+	}
+}

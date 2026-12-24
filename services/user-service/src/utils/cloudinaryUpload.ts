@@ -1,7 +1,7 @@
 import { UploadApiOptions, UploadApiResponse } from "cloudinary";
 import cloudinary from "../config/cloudinary.config.js";
 
-export const cloudinaryUpload = (
+export const cloudinaryUpload = async (
   file: Express.Multer.File,
   folder: string,
   height?: number,
@@ -30,3 +30,12 @@ export const cloudinaryUpload = (
     stream.end(file.buffer);
   });
 };
+
+export const deleteCloudinaryUploadedFile= async(publicId: string)=>{
+try {
+  const result = await cloudinary.uploader.destroy(publicId)
+  return result
+} catch (error) {
+  console.log("Error ouccured during deleting the file from cloudinary.",error)
+}
+}
