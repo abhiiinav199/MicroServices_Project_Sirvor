@@ -91,7 +91,7 @@ export const updateProfilePictureService= async (data:UpdateProfilePictureData)=
 
  const updateProfilePicture= await cloudinaryUpload(profilePicture, process.env.CLOUDINARY_FOLDER_NAME!)
 
- const updateProfile = await UserProfileModel.findOneAndUpdate({authUserId: authUserId}, {profileImage: updateProfilePicture.secure_url}, {new: true})   // change the profileImage: updateProfilePicture.public_id
+ const updateProfile = await UserProfileModel.findOneAndUpdate({authUserId: authUserId}, {profileImage: updateProfilePicture.secure_url}, {returnDocument: "after"})   // change the profileImage: updateProfilePicture.public_id
 
 
  return updateProfile
