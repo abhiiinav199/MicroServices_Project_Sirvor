@@ -1,5 +1,8 @@
 import { UserProfileModel } from '../models/profile.model.js';
 import { ApiError } from '../utils/ApiError.js';
+import { cloudinaryUpload } from '../utils/cloudinaryUpload.js';
+import dotenv from "dotenv"
+dotenv.config()
 
 interface UserProfileData {
 	authUserId: string;
@@ -16,6 +19,11 @@ interface UpdateUserProfileData {
 	skills: String[];
 	experience: number;
 	serviceCategory: string[];
+}
+
+interface UpdateProfilePictureData{
+	authUserId: string,
+	profilePicture: Express.Multer.File,
 }
 
 export const createUserProfileService = async (data: UserProfileData) => {
@@ -68,3 +76,24 @@ export const updateProfileDetailsService = async (data: UpdateUserProfileData) =
 
 	return updateProfileDetails
 };
+
+
+export const updateProfilePictureService= async (data:UpdateProfilePictureData)=>{
+ const {authUserId, profilePicture}= data
+
+ //fetch userDetails
+ const userProfileDetails= await UserProfileModel.findOne
+ ({authUserId: authUserId})
+
+ if (!userProfileDetails){
+	throw new ApiError("Profile not found", 404)
+ }
+
+ const updateProfilePicture= await cloudinaryUpload(profilePicture, process.env.CLOUDINARY_FOLDER_NAME!)
+
+ const updateProfile = await UserProfileModel.findOneAndUpdate({authUserId: authUserId}, {profileImage: updateProfilePicture.secure_url})   // change the profileImage: updateProfilePicture.public_id
+
+
+ return updateProfile
+
+}

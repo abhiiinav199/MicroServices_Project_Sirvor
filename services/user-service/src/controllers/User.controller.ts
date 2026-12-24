@@ -1,6 +1,6 @@
 import { NextFunction, Request, Response } from 'express';
 import { ApiError } from '../utils/ApiError.js';
-import { createUserProfileService, getUserProfileDetailsService, updateProfileDetailsService } from '../services/profile.service.js';
+import { createUserProfileService, getUserProfileDetailsService, updateProfileDetailsService, updateProfilePictureService } from '../services/profile.service.js';
 import { ApiResponse } from '../types/apiResponse.js';
 
 export const createUserProfileController = async (req: Request, res: Response, next: NextFunction) : Promise<void>=> {
@@ -89,14 +89,24 @@ export const updateProfilePictureController = async (req: Request, res: Response
 try {
 
 	//fetch data
-	const profileImage= req.file
+	const profilePicture= req.file
 	const userDetailsHeader= JSON.parse(req.headers["user-id"] as string)
-	const userId = userDetailsHeader.userId
+	const authUserId = userDetailsHeader.userId
 
-	if(!userId){
+	if(!authUserId){
 		throw new ApiError("Something went wrong while fetching details",400)
 	}
+	if(!profilePicture){
+		throw new ApiError("Please provide profileImage", 400)
+	}
 
+	const updateProfilePictureServiceCall = await updateProfilePictureService({authUserId, profilePicture})
+
+	res.status(200).json({ error: false,
+		success: true,
+		message: "Profile picture updated successfully.",
+		data: updateProfilePictureServiceCall
+	} as ApiResponse<typeof updateProfilePictureServiceCall> )
 	
 } catch (error) {
 	next(error)
