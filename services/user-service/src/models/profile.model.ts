@@ -20,6 +20,7 @@ export interface IUser {
 	isBlocked: boolean;
 	lastActiveAt: string;
 	profileImagePublicId: string;
+	workerApplicationStatus: "Pending" | "Approved" | "Rejected"
 }
 
 const userSchema = new mongoose.Schema<IUser>({
@@ -109,6 +110,11 @@ const userSchema = new mongoose.Schema<IUser>({
 	lastActiveAt: {
 		type: String,
 		default: ''
+	},
+	workerApplicationStatus:{
+		type: String,
+		enum:["Pending", "Approved", "Rejected"],
+		default:"Pending"
 	}
 });
 

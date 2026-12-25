@@ -6,7 +6,6 @@ dotenv.config();
 export interface ITokenPayload {
   userId: unknown;
   email: string;
-  role: string;
   fullName: string;
 }
 export const generateAccessToken =  (payload: ITokenPayload):string => {

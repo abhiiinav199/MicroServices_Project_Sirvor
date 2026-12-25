@@ -27,7 +27,7 @@ interface UpdateProfilePictureData {
 }
 
 export const createUserProfileService = async (data: UserProfileData) => {
-	const { authUserId, email, fullName, profileImage, role } = data;
+	const { authUserId, email, fullName, profileImage } = data;
 
 	//check- is user profile already created or not
 	const isProfileExist = await UserProfileModel.findOne({ authUserId: authUserId });

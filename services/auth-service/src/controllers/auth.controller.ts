@@ -56,8 +56,8 @@ export const signUpController = async (
   next: NextFunction,
 ) => {
   try {
-    const { fullName, email, password, role, confirmPassword, otp } = req.body;
-    if (!fullName || !email || !password || !role || !confirmPassword) {
+    const { fullName, email, password, confirmPassword, otp } = req.body;
+    if (!fullName || !email || !password || !confirmPassword) {
       throw new ApiError("Something went wrong", 400);
     }
     if (password !== confirmPassword) {
@@ -78,7 +78,6 @@ export const signUpController = async (
       fullName,
       email,
       password,
-      role,
       otp,
     });
 

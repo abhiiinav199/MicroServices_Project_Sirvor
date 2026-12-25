@@ -12,7 +12,6 @@ interface IUserSignupData {
 	fullName: string;
 	password: string;
 	email: string;
-	role: 'User' | 'Worker' | 'Admin';
 	otp: number;
 }
 
@@ -29,7 +28,7 @@ interface ILogout {
 }
 
 export const signUpService = async (data: IUserSignupData) => {
-	const { fullName, email, password, role, otp } = data;
+	const { fullName, email, password, otp } = data;
 	const isUserRegistered = await UserModel.findOne({
 		email: email
 	});
@@ -59,7 +58,7 @@ export const signUpService = async (data: IUserSignupData) => {
 		fullName: fullName,
 		email: email,
 		password: hashedPassword,
-		role: role
+		role: "User"
 	});
 
 	// const profileImage = await `https://api.dicebear.com/11.x/initials/svg?seed=${newUser.fullName}`;
@@ -78,7 +77,6 @@ export const signUpService = async (data: IUserSignupData) => {
 	const payload = {
 		userId: newUser._id.toString(),
 		email: email,
-		role: role,
 		fullName: fullName
 	};
 

@@ -73,7 +73,7 @@ export const updateProfileDetailsController = async (
 	req: Request,
 	res: Response,
 	next: NextFunction
-) => {
+):Promise<void> => {
 	try {
 		const { fullName, bio = '', skills = [], experience = 0, serviceCategory = [] } = req.body;
 
@@ -94,7 +94,7 @@ export const updateProfileDetailsController = async (
 			serviceCategory
 		});
 
-		return res.status(200).json({
+		 res.status(200).json({
 			success: true,
 			error: false,
 			message: 'Profile updated successfully.',
@@ -109,7 +109,7 @@ export const updateProfilePictureController = async (
 	req: Request,
 	res: Response,
 	next: NextFunction
-) => {
+):Promise<void> => {
 	try {
 		//fetch data
 		const profilePicture = req.file;
@@ -147,7 +147,7 @@ export const updateProfilePictureController = async (
 };
 
 
-export const removeProfilePictureController = async (req: Request, res: Response, next: NextFunction)=>{
+export const removeProfilePictureController = async (req: Request, res: Response, next: NextFunction):Promise<void>=>{
 	try {
 
 		const rawHeader = req.headers['user-id'] as string | undefined;
@@ -163,11 +163,22 @@ export const removeProfilePictureController = async (req: Request, res: Response
 		
 		const removeProfilePictureServiceCall = await removeProfilePictureService(authUserId)
 
-		return res.status(200).json({error: false,
+		 res.status(200).json({error: false,
 			success: true,
 			message: "Profile piccture removed successfully."
 		} as ApiResponse<typeof removeProfilePictureServiceCall>)
 		
+	} catch (error) {
+		next(error)
+	}
+}
+
+
+export const becomeWorkerController =async (req: Request ,res: Response,next: NextFunction):Promise<void>=>{
+	try {
+		const {authUserId, address, serviceCategory, experience, skills,bio, phone}= req.body
+
+		const profileImage = req.file
 	} catch (error) {
 		next(error)
 	}
