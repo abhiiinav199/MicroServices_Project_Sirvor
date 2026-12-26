@@ -26,6 +26,9 @@ interface UpdateProfilePictureData {
 	profilePicture: Express.Multer.File;
 }
 
+interface BecomeWorkerData{
+	authUserId: string, address:string, serviceCategory:string[], experience:number, skills:string[],bio:string, phone:string,profileImage:Express.Multer.File;
+}
 export const createUserProfileService = async (data: UserProfileData) => {
 	const { authUserId, email, fullName, profileImage } = data;
 
@@ -132,3 +135,20 @@ export const removeProfilePictureService = async (authUserId: string) => {
 
 	return updateProfile;
 };
+
+
+export const becomeWorkerService= async (data:BecomeWorkerData)=>{
+	const {authUserId, address, serviceCategory, experience, skills,bio, phone, profileImage  }= data
+
+	const userDetails = await UserProfileModel.findOne({authUserId: authUserId})
+
+	// check if user is worker or already applied
+	if(userDetails?.role === "Worker" && userDetails?.workerApplicationStatus === "Pending"){
+		throw new ApiError("Already applied for worker", 400)
+	}
+	if(userDetails?.role === "Worker" && userDetails?.workerApplicationStatus === "Approved"){
+		throw new ApiError("Already a worker", 400)
+	}
+
+	const updateUser=await UserProfileModel.findOneAndUpdate({authUserId: authUserId}, {address:address , })
+}

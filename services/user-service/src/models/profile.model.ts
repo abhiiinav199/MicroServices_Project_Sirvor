@@ -8,9 +8,9 @@ export interface IUser {
 	phone: string;
 	profileImage: string;
 	bio: string;
-	skills: object[];
+	skills: string[];
 	experience: number;
-	serviceCategory: object[];
+	serviceCategory: string[];
 	isAvailable: boolean;
 	averageRating: number;
 	totalReviews: number;
@@ -20,7 +20,11 @@ export interface IUser {
 	isBlocked: boolean;
 	lastActiveAt: string;
 	profileImagePublicId: string;
-	workerApplicationStatus: "Pending" | "Approved" | "Rejected"
+	workerApplicationStatus: "Pending" | "Approved" | "Rejected",
+	aadharCardNumber: string,
+	panCardNumber: string,
+	citizenship: string,
+	languageKnowns:[string]
 }
 
 const userSchema = new mongoose.Schema<IUser>({
@@ -62,12 +66,7 @@ const userSchema = new mongoose.Schema<IUser>({
 		enum: ['User', 'Worker', 'Admin'],
 		default: 'User'
 	},
-	skills: [
-		{
-			type: String,
-			trim: true
-		}
-	],
+	skills: [String],
 	experience: {
 		type: Number,
 		default: 0
@@ -115,6 +114,17 @@ const userSchema = new mongoose.Schema<IUser>({
 		type: String,
 		enum:["Pending", "Approved", "Rejected"],
 		default:"Pending"
+	},
+	aadharCardNumber:{
+		type: String,
+		trim: true
+	},
+	panCardNumber: {
+		type: String,
+		trim: true
+	},
+	citizenship:{
+		type: String
 	}
 });
 

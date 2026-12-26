@@ -5,7 +5,7 @@ import {
 	getUserProfileDetailsService,
 	removeProfilePictureService,
 	updateProfileDetailsService,
-	updateProfilePictureService,
+	updateProfilePictureService
 } from '../services/profile.service.js';
 import { ApiResponse } from '../types/apiResponse.js';
 
@@ -24,11 +24,11 @@ export const createUserProfileController = async (
 
 		// call createUserProfileService
 		const createUserProfileServiceCall = await createUserProfileService({
-			authUserId:authUserId,
-			email:email,
-			fullName:fullName,
+			authUserId: authUserId,
+			email: email,
+			fullName: fullName,
 			profileImage: profileImage,
-			role: role,
+			role: role
 		});
 
 		res.status(201).json({
@@ -73,7 +73,7 @@ export const updateProfileDetailsController = async (
 	req: Request,
 	res: Response,
 	next: NextFunction
-):Promise<void> => {
+): Promise<void> => {
 	try {
 		const { fullName, bio = '', skills = [], experience = 0, serviceCategory = [] } = req.body;
 
@@ -94,7 +94,7 @@ export const updateProfileDetailsController = async (
 			serviceCategory
 		});
 
-		 res.status(200).json({
+		res.status(200).json({
 			success: true,
 			error: false,
 			message: 'Profile updated successfully.',
@@ -109,7 +109,7 @@ export const updateProfilePictureController = async (
 	req: Request,
 	res: Response,
 	next: NextFunction
-):Promise<void> => {
+): Promise<void> => {
 	try {
 		//fetch data
 		const profilePicture = req.file;
@@ -133,23 +133,23 @@ export const updateProfilePictureController = async (
 			profilePicture
 		});
 
-		res
-			.status(200)
-			.json({
-				error: false,
-				success: true,
-				message: 'Profile picture updated successfully.',
-				data: updateProfilePictureServiceCall
-			} as ApiResponse<typeof updateProfilePictureServiceCall>);
+		res.status(200).json({
+			error: false,
+			success: true,
+			message: 'Profile picture updated successfully.',
+			data: updateProfilePictureServiceCall
+		} as ApiResponse<typeof updateProfilePictureServiceCall>);
 	} catch (error) {
 		next(error);
 	}
 };
 
-
-export const removeProfilePictureController = async (req: Request, res: Response, next: NextFunction):Promise<void>=>{
+export const removeProfilePictureController = async (
+	req: Request,
+	res: Response,
+	next: NextFunction
+): Promise<void> => {
 	try {
-
 		const rawHeader = req.headers['user-id'] as string | undefined;
 		if (!rawHeader) {
 			throw new ApiError('Something went wrong while fetching details', 401);
@@ -160,26 +160,43 @@ export const removeProfilePictureController = async (req: Request, res: Response
 		if (!authUserId) {
 			throw new ApiError('Something went wrong while fetching details', 400);
 		}
-		
-		const removeProfilePictureServiceCall = await removeProfilePictureService(authUserId)
 
-		 res.status(200).json({error: false,
+		const removeProfilePictureServiceCall = await removeProfilePictureService(authUserId);
+
+		res.status(200).json({
+			error: false,
 			success: true,
-			message: "Profile piccture removed successfully."
-		} as ApiResponse<typeof removeProfilePictureServiceCall>)
-		
+			message: 'Profile piccture removed successfully.'
+		} as ApiResponse<typeof removeProfilePictureServiceCall>);
 	} catch (error) {
-		next(error)
+		next(error);
 	}
-}
+};
 
-
-export const becomeWorkerController =async (req: Request ,res: Response,next: NextFunction):Promise<void>=>{
+export const becomeWorkerController = async (
+	req: Request,
+	res: Response,
+	next: NextFunction
+): Promise<void> => {
 	try {
-		const {authUserId, address, serviceCategory, experience, skills,bio, phone}= req.body
+		const { address, serviceCategory, experience, skills, bio, phone } = req.body;
+		const profileImage = req.file;
+		const rawHeader = req.headers['user-id'] as string | undefined;
+		// validation
+		if (!rawHeader) {
+			throw new ApiError('Something went wrong while fetching details', 401);
+		}
+		const userDetailsHeader = JSON.parse(rawHeader);
+		const authUserId = userDetailsHeader?.userId;
 
-		const profileImage = req.file
+		if (!authUserId || !address || !serviceCategory || !experience || !skills || !bio || !phone) {
+			throw new ApiError('Please provide all the details', 400);
+		}
+
+		if (!profileImage) {
+			throw new ApiError('Please provide profile picture', 400);
+		}
 	} catch (error) {
-		next(error)
+		next(error);
 	}
-}
+};
