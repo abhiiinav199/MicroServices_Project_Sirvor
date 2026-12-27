@@ -24,7 +24,8 @@ export interface IUser {
 	aadharCardNumber: string,
 	panCardNumber: string,
 	citizenship: string,
-	languageKnowns:string[]
+	languageKnowns:string[],
+	age: number
 }
 
 const userSchema = new mongoose.Schema<IUser>({
@@ -125,6 +126,9 @@ const userSchema = new mongoose.Schema<IUser>({
 	},
 	citizenship:{
 		type: String
+	},
+	age:{
+		type: Number
 	}
 });
 

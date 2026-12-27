@@ -1,6 +1,7 @@
 import { NextFunction, raw, Request, Response } from 'express';
 import { ApiError } from '../utils/ApiError.js';
 import {
+	becomeWorkerService,
 	createUserProfileService,
 	getUserProfileDetailsService,
 	removeProfilePictureService,
@@ -179,7 +180,19 @@ export const becomeWorkerController = async (
 	next: NextFunction
 ): Promise<void> => {
 	try {
-		const { address, serviceCategory, experience, skills, bio, phone } = req.body;
+		const {
+			address,
+			serviceCategory,
+			experience,
+			skills,
+			bio,
+			phone,
+			aadharCardNumber,
+			panCardNumber,
+			citizenship,
+			languageKnowns,
+			age
+		} = req.body;
 		const profileImage = req.file;
 		const rawHeader = req.headers['user-id'] as string | undefined;
 		// validation
@@ -189,13 +202,51 @@ export const becomeWorkerController = async (
 		const userDetailsHeader = JSON.parse(rawHeader);
 		const authUserId = userDetailsHeader?.userId;
 
-		if (!authUserId || !address || !serviceCategory || !experience || !skills || !bio || !phone) {
+		if (
+			!authUserId ||
+			!address ||
+			!serviceCategory ||
+			!experience ||
+			!skills ||
+			!bio ||
+			!phone ||
+			!aadharCardNumber ||
+			!panCardNumber ||
+			!citizenship ||
+			!languageKnowns ||
+			!age
+		) {
 			throw new ApiError('Please provide all the details', 400);
 		}
 
 		if (!profileImage) {
 			throw new ApiError('Please provide profile picture', 400);
 		}
+
+		const becomeWorkerServiceCall = await becomeWorkerService({
+			authUserId,
+			address,
+			serviceCategory,
+			experience,
+			skills,
+			bio,
+			phone,
+			aadharCardNumber,
+			panCardNumber,
+			citizenship,
+			languageKnowns,
+			age,
+			profileImage
+		});
+
+		res.status(200).json({
+			error: false,
+			success: true,
+			message: 'Successfully applied for worker',
+			data: becomeWorkerServiceCall
+		} as ApiResponse<typeof becomeWorkerServiceCall>);
+
+		
 	} catch (error) {
 		next(error);
 	}
