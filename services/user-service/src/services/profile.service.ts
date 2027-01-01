@@ -177,7 +177,7 @@ export const becomeWorkerService = async (data: BecomeWorkerData) => {
 	}
 
 	// check if user is worker or already applied
-	if (userDetails?.role === 'Worker' && userDetails?.workerApplicationStatus === 'Pending') {
+	if ( userDetails?.workerApplicationStatus === 'Pending') {
 		throw new ApiError('Already applied for worker', 400);
 	}
 	if (userDetails?.role === 'Worker' && userDetails?.workerApplicationStatus === 'Approved') {
@@ -199,7 +199,7 @@ export const becomeWorkerService = async (data: BecomeWorkerData) => {
 	const updateUserProfile = await UserProfileModel.findOneAndUpdate(
 		{ authUserId: authUserId },
 		{
-			// role:'Worker',
+			role:'Worker',
 			workerApplicationStatus: 'Pending',
 			address: address,
 			serviceCategory: serviceCategory,

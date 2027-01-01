@@ -1,5 +1,5 @@
 import express from "express"
-import { addressUpdateController, becomeWorkerController, createUserProfileController, getUserProfileController, updateProfileDetailsController, updateProfilePictureController } from "../controllers/user.controller.js"
+import { addressUpdateController, becomeWorkerController, createUserProfileController, getAllWorkersForVerificationController, getUserProfileController, updateProfileDetailsController, updateProfilePictureController } from "../controllers/user.controller.js"
 import { upload } from "../middlewares/multer.js"
 
 const userRouter= express.Router()
@@ -10,4 +10,5 @@ userRouter.put("/update-profile-details", updateProfileDetailsController)
 userRouter.put("/update-profile-picture",upload.single("profileImage") ,updateProfilePictureController)
 userRouter.post("/become-worker",upload.single("profileImage"), becomeWorkerController)
 userRouter.post("/update-address", addressUpdateController)
+userRouter.get("/get-all-workers", getAllWorkersForVerificationController)
 export default userRouter

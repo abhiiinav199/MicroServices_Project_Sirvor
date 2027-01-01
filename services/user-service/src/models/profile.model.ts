@@ -55,7 +55,7 @@ const userSchema = new mongoose.Schema<IUser>({
 	},
 	profileImagePublicId:{
 	type: String,
-	 required: true		
+	 default: ""
 	},
 	bio: {
 		type: String,
@@ -113,7 +113,7 @@ const userSchema = new mongoose.Schema<IUser>({
 	},
 	workerApplicationStatus:{
 		type: String,
-		enum:["Pending", "Approved", "Rejected"],
+		enum:["Pending", "Approved", "Rejected","None"],
 		default:"None"
 	},
 	aadharCardNumber:{
@@ -132,7 +132,7 @@ const userSchema = new mongoose.Schema<IUser>({
 	},
 	languageKnowns:[{
 		type: String,
-		trime: true
+		trim: true
 	}]
 });
 

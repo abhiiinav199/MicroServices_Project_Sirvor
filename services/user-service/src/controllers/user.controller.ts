@@ -10,6 +10,7 @@ import {
 	updateProfilePictureService
 } from '../services/profile.service.js';
 import { ApiResponse } from '../types/apiResponse.js';
+import { getAllWorkersForVerificationService } from '../services/profileAdmin.service.js';
 
 export const createUserProfileController = async (
 	req: Request,
@@ -287,3 +288,28 @@ export const addressUpdateController = async (
 		next(error);
 	}
 };
+
+export const getAllWorkersForVerificationController= async (req:Request, res: Response , next: NextFunction): Promise<void>=>{
+	try {
+		const rawHeader = req.headers['user-id'] as string | undefined;
+		if (!rawHeader) {
+			throw new ApiError('Something went wrong while fetching details', 401);
+		}
+		const userDetailsHeader = JSON.parse(rawHeader);
+		const authUserId = userDetailsHeader?.userId;
+
+		if (!authUserId) {
+			throw new ApiError('Something went wrong while fetching details', 400);
+		}
+		const getAllWorkersForVerificationCall= await getAllWorkersForVerificationService({authUserId})
+
+		res.status(200).json({
+			error:false, 
+			success: true,
+			message: "Successfully fetched all workers.",
+			data: getAllWorkersForVerificationCall
+		}as ApiResponse<typeof getAllWorkersForVerificationCall>)
+	} catch (error) {
+		next(error)
+	}
+}
