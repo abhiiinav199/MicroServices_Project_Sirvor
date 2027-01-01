@@ -35,12 +35,16 @@ interface BecomeWorkerData {
 	bio: string;
 	phone: string;
 	profileImage: Express.Multer.File;
-	aadharCardNumber: string,
-	panCardNumber: string,
-	citizenship: string,
-	languageKnowns:string[],
-	age: number	
-	
+	aadharCardNumber: string;
+	panCardNumber: string;
+	citizenship: string;
+	languageKnowns: string[];
+	age: number;
+}
+
+interface AddressUpdateData {
+	authUserId: string;
+	address: string;
 }
 export const createUserProfileService = async (data: UserProfileData) => {
 	const { authUserId, email, fullName, profileImage } = data;
@@ -168,6 +172,10 @@ export const becomeWorkerService = async (data: BecomeWorkerData) => {
 
 	const userDetails = await UserProfileModel.findOne({ authUserId: authUserId });
 
+	if(!userDetails){
+		throw new ApiError("User not found.", 404)
+	}
+
 	// check if user is worker or already applied
 	if (userDetails?.role === 'Worker' && userDetails?.workerApplicationStatus === 'Pending') {
 		throw new ApiError('Already applied for worker', 400);
@@ -176,29 +184,59 @@ export const becomeWorkerService = async (data: BecomeWorkerData) => {
 		throw new ApiError('Already a worker', 400);
 	}
 
-	if(userDetails?.isBlocked){
-		throw new ApiError("You are blocked by admin. Now you are not eligible to become a Worker, try to contact with Sirvora Team",400 )
+	if (userDetails?.isBlocked) {
+		throw new ApiError(
+			'You are blocked by admin. Now you are not eligible to become a Worker, try to contact with Sirvora Team',
+			400
+		);
 	}
 
+	// Save old publicId before overwriting
+	const oldPublicId = userDetails.profileImagePublicId;
 	//upload user profile image to cloudnary
-	const uploadedImage = await cloudinaryUpload(profileImage, process.env.CLOUDINARY_FOLDER_NAME!)
+	const uploadedImage = await cloudinaryUpload(profileImage, process.env.CLOUDINARY_FOLDER_NAME!);
 
-	const updateUserProfile = await UserProfileModel.findOneAndUpdate({authUserId: authUserId}, {
-		role: "Worker",
-		address: address,
-		serviceCategory: serviceCategory,
-		experience: experience,
-		skills: skills,
-		bio: bio,
-		 profileImage: uploadedImage?.secure_url,
-		 profileImagePublicId: uploadedImage?.public_id,
-		 phone: phone,
-		 aadharCardNumber: aadharCardNumber,
-		  panCardNumber: panCardNumber,
-		  citizenship: citizenship,
-		  languageKnowns: languageKnowns,
-		  age:  age
-	},{returnDocument: "after"})
+	const updateUserProfile = await UserProfileModel.findOneAndUpdate(
+		{ authUserId: authUserId },
+		{
+			// role:'Worker',
+			workerApplicationStatus: 'Pending',
+			address: address,
+			serviceCategory: serviceCategory,
+			experience: experience,
+			skills: skills,
+			bio: bio,
+			profileImage: uploadedImage?.secure_url,
+			profileImagePublicId: uploadedImage?.public_id,
+			phone: phone,
+			aadharCardNumber: aadharCardNumber,
+			panCardNumber: panCardNumber,
+			citizenship: citizenship,
+			languageKnowns: languageKnowns,
+			age: age
+		},
+		{ returnDocument: 'after' }
+	);
 
-	return updateUserProfile
+	// Delete old image ONLY after new upload & DB update succeed
+	if (oldPublicId) {
+		await deleteCloudinaryUploadedFile(oldPublicId);
+	}
+
+	return updateUserProfile;
+};
+
+export const addressUpdateService = async (data: AddressUpdateData) => {
+	const { authUserId, address } = data;
+
+	const userProfileDetails= await UserProfileModel.findOne({authUserId: authUserId})
+
+	if(!userProfileDetails){
+		throw new ApiError("User not found.", 404)
+	}
+
+	//update address
+	const updatedUser= await UserProfileModel.findOneAndUpdate({authUserId: authUserId}, {address: address},{returnDocument:"after"})
+
+	return updatedUser
 };

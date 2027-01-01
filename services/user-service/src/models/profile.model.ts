@@ -20,7 +20,7 @@ export interface IUser {
 	isBlocked: boolean;
 	lastActiveAt: string;
 	profileImagePublicId: string;
-	workerApplicationStatus: "Pending" | "Approved" | "Rejected",
+	workerApplicationStatus: "Pending" | "Approved" | "Rejected" |"None",
 	aadharCardNumber: string,
 	panCardNumber: string,
 	citizenship: string,
@@ -114,7 +114,7 @@ const userSchema = new mongoose.Schema<IUser>({
 	workerApplicationStatus:{
 		type: String,
 		enum:["Pending", "Approved", "Rejected"],
-		default:"Pending"
+		default:"None"
 	},
 	aadharCardNumber:{
 		type: String,
@@ -129,7 +129,11 @@ const userSchema = new mongoose.Schema<IUser>({
 	},
 	age:{
 		type: Number
-	}
+	},
+	languageKnowns:[{
+		type: String,
+		trime: true
+	}]
 });
 
 export const UserProfileModel = mongoose.model<IUser>('UserProfile', userSchema);

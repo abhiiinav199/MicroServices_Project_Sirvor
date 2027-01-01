@@ -1,6 +1,7 @@
 import { NextFunction, raw, Request, Response } from 'express';
 import { ApiError } from '../utils/ApiError.js';
 import {
+	addressUpdateService,
 	becomeWorkerService,
 	createUserProfileService,
 	getUserProfileDetailsService,
@@ -206,7 +207,9 @@ export const becomeWorkerController = async (
 			!authUserId ||
 			!address ||
 			!serviceCategory ||
-			!experience ||
+			experience === undefined ||
+			experience === null ||
+			experience === '' ||
 			!skills ||
 			!bio ||
 			!phone ||
@@ -245,8 +248,41 @@ export const becomeWorkerController = async (
 			message: 'Successfully applied for worker',
 			data: becomeWorkerServiceCall
 		} as ApiResponse<typeof becomeWorkerServiceCall>);
+	} catch (error) {
+		next(error);
+	}
+};
 
-		
+export const addressUpdateController = async (
+	req: Request,
+	res: Response,
+	next: NextFunction
+): Promise<void> => {
+	try {
+		const rawHeader = req.headers['user-id'] as string | undefined;
+		const { address } = req.body;
+		if (!rawHeader) {
+			throw new ApiError('Something went wrong while fetching details', 401);
+		}
+		const userDetailsHeader = JSON.parse(rawHeader);
+		const authUserId = userDetailsHeader?.userId;
+
+		if (!authUserId) {
+			throw new ApiError('Something went wrong while fetching details', 400);
+		}
+
+		if (!address) {
+			throw new ApiError('Please provide address.', 400);
+		}
+
+		const addressUpdateServiceCall = await addressUpdateService({ authUserId, address });
+
+		res.status(200).json({
+			error: false,
+			success: true,
+			message: 'Address updated successfully.',
+			data: addressUpdateServiceCall
+		} as ApiResponse<typeof addressUpdateServiceCall>);
 	} catch (error) {
 		next(error);
 	}
