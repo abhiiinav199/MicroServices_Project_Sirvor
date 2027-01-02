@@ -26,3 +26,17 @@ return allWorkers
 
 
 }
+
+export const becomeAdminService = async(authUserId: string)=>{
+
+   const userDetails = await UserProfileModel.findOne({authUserId: authUserId})
+
+   if(!userDetails){
+      throw new ApiError("Profile not foumd", 404)
+   }
+   
+
+   const updatedUser= await UserProfileModel.findOneAndUpdate({authUserId: authUserId}, {role: "Admin"}, {returnDocument: "after"})
+
+   return updatedUser
+}

@@ -10,7 +10,7 @@ import {
 	updateProfilePictureService
 } from '../services/profile.service.js';
 import { ApiResponse } from '../types/apiResponse.js';
-import { getAllWorkersForVerificationService } from '../services/profileAdmin.service.js';
+import { becomeAdminService, getAllWorkersForVerificationService } from '../services/profileAdmin.service.js';
 
 export const createUserProfileController = async (
 	req: Request,
@@ -309,6 +309,43 @@ export const getAllWorkersForVerificationController= async (req:Request, res: Re
 			message: "Successfully fetched all workers.",
 			data: getAllWorkersForVerificationCall
 		}as ApiResponse<typeof getAllWorkersForVerificationCall>)
+	} catch (error) {
+		next(error)
+	}
+}
+
+
+export const becomeAdminController = async (req: Request , res:Response, next: NextFunction):Promise<void>=>{
+	try {
+		const {webSecretAdmin} = req.body
+		const rawHeader = req.headers['x-user'] as string | undefined;
+		if (!rawHeader) {
+			throw new ApiError('Something went wrong while fetching details', 401);
+		}
+		const userDetailsHeader = JSON.parse(rawHeader);
+		const authUserId = userDetailsHeader?.userId;
+
+		if (!authUserId) {
+			throw new ApiError('Something went wrong while fetching details', 400);
+		}
+
+		if(!webSecretAdmin){
+			throw new ApiError("Unauthorized user.", 403)
+		}
+		if(webSecretAdmin  !== process.env.WEB_ADMIN_SECRET){
+			throw new ApiError("Unauthorized user.", 403)
+		}
+
+		 const becomeAdminServiceCall = await becomeAdminService(authUserId)
+
+
+		 res.status(200).json({
+			error:false, 
+			success: true,
+			message: "Your are now admin.",
+			data: becomeAdminServiceCall
+		}as ApiResponse<typeof becomeAdminServiceCall>)
+		
 	} catch (error) {
 		next(error)
 	}
