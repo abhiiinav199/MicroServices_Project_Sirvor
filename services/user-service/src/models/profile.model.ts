@@ -6,7 +6,7 @@ export interface IUser {
 	email: string;
 	role: 'User' | 'Worker' | 'Admin';
 	phone: string;
-	profileImage: string;
+	profileImage: string | null;
 	bio: string;
 	skills: string[];
 	experience: number;
@@ -19,7 +19,7 @@ export interface IUser {
 	isVerifiedWorker: boolean;
 	isBlocked: boolean;
 	lastActiveAt: string;
-	profileImagePublicId: string;
+	profileImagePublicId: string | null;
 	workerApplicationStatus: "Pending" | "Approved" | "Rejected" |"None",
 	aadharCardNumber: string,
 	panCardNumber: string,
@@ -51,11 +51,11 @@ const userSchema = new mongoose.Schema<IUser>({
 	},
 	profileImage: {
 		type: String,
-		default: ''
+		default: null
 	},
 	profileImagePublicId:{
 	type: String,
-	 default: ""
+	 default: null
 	},
 	bio: {
 		type: String,

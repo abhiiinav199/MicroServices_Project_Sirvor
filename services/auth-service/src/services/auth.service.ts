@@ -95,7 +95,8 @@ export const signUpService = async (data: IUserSignupData) => {
 	const payload = {
 		userId: newUser._id.toString(),
 		email: email,
-		fullName: fullName
+		fullName: fullName,
+		role: newUser.role
 	};
 
 	const refreshTokenPayload = {

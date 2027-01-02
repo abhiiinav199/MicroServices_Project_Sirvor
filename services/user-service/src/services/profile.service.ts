@@ -61,7 +61,7 @@ export const createUserProfileService = async (data: UserProfileData) => {
 		email: email,
 		fullName: fullName,
 		profileImage: profileImage,
-		profileImagePublicId: '',
+		profileImagePublicId: null,
 		role: role
 	});
 
@@ -98,7 +98,8 @@ export const updateProfileDetailsService = async (data: UpdateUserProfileData) =
 			skills: skills,
 			experience: experience,
 			serviceCategory: serviceCategory
-		}
+		},
+		{returnDocument:"after"}
 	);
 
 	return updateProfileDetails;
@@ -114,8 +115,7 @@ export const updateProfilePictureService = async (data: UpdateProfilePictureData
 		throw new ApiError('Profile not found', 404);
 	}
 
-	if (userProfileDetails.profileImagePublicId)
-		await deleteCloudinaryUploadedFile(userProfileDetails.profileImagePublicId);
+	const oldPublicId = userProfileDetails.profileImagePublicId;
 
 	const updateProfilePicture = await cloudinaryUpload(
 		profilePicture,
@@ -129,7 +129,11 @@ export const updateProfilePictureService = async (data: UpdateProfilePictureData
 			profileImagePublicId: updateProfilePicture.public_id
 		},
 		{ returnDocument: 'after' }
-	); // change the profileImage: updateProfilePicture.public_id
+	); 
+
+	if (oldPublicId){
+		await deleteCloudinaryUploadedFile(oldPublicId);
+	} 
 
 	return updateProfile;
 };

@@ -30,7 +30,7 @@ export const createUserProfileController = async (
 			authUserId: authUserId,
 			email: email,
 			fullName: fullName,
-			profileImage: profileImage || "",
+			profileImage: profileImage || null,
 			role: role
 		});
 
@@ -64,7 +64,7 @@ export const getUserProfileController = async (
 		res.status(200).json({
 			success: true,
 			error: false,
-			ssage: 'User Profile details founded successfully.',
+			message: 'User Profile details founded successfully.',
 			data: getUserProfileDetailsServiceCall
 		} as ApiResponse<typeof getUserProfileDetailsServiceCall>);
 	} catch (error) {
@@ -117,7 +117,7 @@ export const updateProfilePictureController = async (
 		//fetch data
 		const profilePicture = req.file;
 
-		const rawHeader = req.headers['user-id'] as string | undefined;
+		const rawHeader = req.headers['x-user'] as string | undefined;
 		if (!rawHeader) {
 			throw new ApiError('Something went wrong while fetching details', 401);
 		}
@@ -153,7 +153,7 @@ export const removeProfilePictureController = async (
 	next: NextFunction
 ): Promise<void> => {
 	try {
-		const rawHeader = req.headers['user-id'] as string | undefined;
+		const rawHeader = req.headers['x-user'] as string | undefined;
 		if (!rawHeader) {
 			throw new ApiError('Something went wrong while fetching details', 401);
 		}
@@ -169,7 +169,7 @@ export const removeProfilePictureController = async (
 		res.status(200).json({
 			error: false,
 			success: true,
-			message: 'Profile piccture removed successfully.'
+			message: 'Profile picture removed successfully.'
 		} as ApiResponse<typeof removeProfilePictureServiceCall>);
 	} catch (error) {
 		next(error);
@@ -196,7 +196,7 @@ export const becomeWorkerController = async (
 			age
 		} = req.body;
 		const profileImage = req.file;
-		const rawHeader = req.headers['user-id'] as string | undefined;
+		const rawHeader = req.headers['x-user'] as string | undefined;
 		// validation
 		if (!rawHeader) {
 			throw new ApiError('Something went wrong while fetching details', 401);
@@ -260,7 +260,7 @@ export const addressUpdateController = async (
 	next: NextFunction
 ): Promise<void> => {
 	try {
-		const rawHeader = req.headers['user-id'] as string | undefined;
+		const rawHeader = req.headers['x-user'] as string | undefined;
 		const { address } = req.body;
 		if (!rawHeader) {
 			throw new ApiError('Something went wrong while fetching details', 401);
@@ -291,7 +291,7 @@ export const addressUpdateController = async (
 
 export const getAllWorkersForVerificationController= async (req:Request, res: Response , next: NextFunction): Promise<void>=>{
 	try {
-		const rawHeader = req.headers['user-id'] as string | undefined;
+		const rawHeader = req.headers['x-user'] as string | undefined;
 		if (!rawHeader) {
 			throw new ApiError('Something went wrong while fetching details', 401);
 		}

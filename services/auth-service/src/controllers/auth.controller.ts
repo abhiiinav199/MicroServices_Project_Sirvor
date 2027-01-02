@@ -17,10 +17,10 @@ export const sendEmailController = async (
   next: NextFunction,
 ) => {
   try {
-    const { fullName, password, email, role, confirmPassword } = req.body;
+    const { fullName, password, email, confirmPassword } = req.body;
 
     // validation
-    if (!fullName || !password || !email || !role || !confirmPassword) {
+    if (!fullName || !password || !email || !confirmPassword) {
       throw new ApiError("Please fill all the details", 400);
     }
 

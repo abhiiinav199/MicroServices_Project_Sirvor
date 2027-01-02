@@ -12,7 +12,7 @@ export const mailOtpConsumer = () => {
         await sendEmailService(JSON.parse(message.content.toString()));
         channel.ack(message);
       } catch (error) {
-        channel.nack(message);
+        channel.nack(message, false, false);
       }
     }
   });
