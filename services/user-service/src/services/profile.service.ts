@@ -47,7 +47,7 @@ interface AddressUpdateData {
 	address: string;
 }
 export const createUserProfileService = async (data: UserProfileData) => {
-	const { authUserId, email, fullName, profileImage } = data;
+	const { authUserId, email, fullName, profileImage, role } = data;
 
 	//check- is user profile already created or not
 	const isProfileExist = await UserProfileModel.findOne({ authUserId: authUserId });
@@ -61,7 +61,8 @@ export const createUserProfileService = async (data: UserProfileData) => {
 		email: email,
 		fullName: fullName,
 		profileImage: profileImage,
-		profileImagePublicId: ''
+		profileImagePublicId: '',
+		role: role
 	});
 
 	console.log('Profile created sucessfully', newProfile);

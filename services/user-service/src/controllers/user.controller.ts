@@ -21,7 +21,7 @@ export const createUserProfileController = async (
 		const { authUserId, email, fullName, profileImage, role } = req.body;
 
 		//validation
-		if (!authUserId || !email || !fullName || !profileImage || !role) {
+		if (!authUserId || !email || !fullName  || !role) {
 			throw new ApiError('Something went wrong', 400);
 		}
 
@@ -30,7 +30,7 @@ export const createUserProfileController = async (
 			authUserId: authUserId,
 			email: email,
 			fullName: fullName,
-			profileImage: profileImage,
+			profileImage: profileImage || "",
 			role: role
 		});
 

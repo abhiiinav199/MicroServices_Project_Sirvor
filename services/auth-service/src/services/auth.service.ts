@@ -7,6 +7,7 @@ import { hashPassword } from '../utils/hashPassword.js';
 import bcryptjs from 'bcryptjs';
 import { verifyJwtToken } from '../utils/verifyJwtToken.js';
 import { sendProfileMessageProducer } from '../producer/profileProducer.js';
+import axios from 'axios';
 
 interface IUserSignupData {
 	fullName: string;
@@ -63,16 +64,33 @@ export const signUpService = async (data: IUserSignupData) => {
 
 	// const profileImage = await `https://api.dicebear.com/11.x/initials/svg?seed=${newUser.fullName}`;
 
-	const profileImage = null
+	const profileImage = ""
 
-	// send message to userService
-	sendProfileMessageProducer({
+
+	// switch signup profile creation to sync HTTP with rollback
+	try {
+		const newProfile = await axios.post(`${process.env.USER_SERVICE_URL}/create-profile`,{
 		authUserId: newUser._id,
 		email: newUser.email,
 		fullName: newUser.fullName,
 		profileImage: profileImage,
 		role: newUser.role
-	});
+	})
+	} catch (error) {
+		await UserModel.findByIdAndDelete(newUser._id)
+		throw new ApiError("Profile creation failed. Please try again.", 500)
+	}
+
+	
+
+	// send message to userService
+	// sendProfileMessageProducer({
+	// 	authUserId: newUser._id,
+	// 	email: newUser.email,
+	// 	fullName: newUser.fullName,
+	// 	profileImage: profileImage,
+	// 	role: newUser.role
+	// });
 
 	const payload = {
 		userId: newUser._id.toString(),
